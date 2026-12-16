@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#101012">
+  <title>Facebook Ads Masterclass · Marketista Files</title>
+  <link rel="icon" href="/brand.svg">
+  <link rel="preload" href="/dm-sans.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="preload" href="/course.svg" as="image">
+  <link rel="preload" href="/anton.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="/style.css">
+  <link rel="stylesheet" href="/home.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header>
+    <a class="logo" href="/" data-action="home" aria-label="Marketista Files home"><img src="/brand.svg" alt=""><span>Marketista <em>Files</em></span></a>
+    <nav aria-label="Classroom">
+      <button data-action="home" class="selected"><span data-icon="home"></span>Home</button>
+      <button data-action="course"><span data-icon="learn"></span>Lessons</button>
+      <button data-action="saved"><span data-icon="saved"></span>Saved</button>
+      <button data-action="resources"><span data-icon="folder"></span>Resources</button>
+    </nav>
+    <div id="account"></div>
+  </header>
+  <main id="home">
+    <section class="hero">
+      <div class="key-art"></div>
+      <div class="intro-copy">
+        <div class="eyebrow"><span aria-hidden="true">f</span> Facebook Ads Masterclass</div>
+        <h1 lang="fil">Ang daming likes,<br><em>walang benta?</em></h1>
+        <p lang="fil">Sundan ang ads ng burger shop ni Mia, mula unang click hanggang bayad na order. Alamin kung saan nasasayang ang budget mo.</p>
+        <div class="facts">
+          <span><i data-icon="learn"></i>12 lessons</span>
+          <span><i data-icon="clock"></i>1h 5m</span>
+          <span><i data-icon="chat"></i>Taglish</span>
+        </div>
+        <div class="hero-buttons">
+          <button class="primary" data-action="start"><i data-icon="play"></i>Start course</button>
+          <button class="outline" data-action="contents"><i data-icon="list"></i>View lessons</button>
+        </div>
+      </div>
+    </section>
+    <section id="contents" aria-labelledby="course-heading">
+      <div class="course-heading">
+        <h2 id="course-heading">Course lessons</h2>
+        <span id="home-progress"></span>
+        <div class="views" role="group" aria-label="Lesson layout">
+          <button data-action="grid" data-icon="grid" aria-label="Grid view" aria-pressed="true"></button>
+          <button data-action="list" data-icon="rows" aria-label="List view" aria-pressed="false"></button>
+        </div>
+      </div>
+      <div id="catalogue"></div>
+    </section>
+  </main>
+  <main id="classroom" hidden>
+    <aside aria-label="Course playlist">
+      <div class="playlist-head">
+        <h2>Course playlist <span data-icon="list"></span></h2>
+        <div class="progress-label"><span id="count"></span><span id="percentage"></span></div>
+        <progress value="0" max="12" aria-label="Course progress"></progress>
+      </div>
+      <div id="playlist"></div>
+    </aside>
+    <section class="stage" aria-label="Lesson viewer">
+      <div class="player-group">
+        <div class="player paused" id="player">
+          <video playsinline preload="metadata" controlslist="nodownload noremoteplayback" disablepictureinpicture disableremoteplayback aria-label="Course video"></video>
+          <span id="watermark" aria-hidden="true"></span>
+          <div id="poster" aria-hidden="true"></div>
+          <button id="toggle" data-action="play" aria-label="Play video"><span class="play-circle" data-icon="play"></span></button>
+          <div id="buffer" hidden></div>
+          <div class="controls">
+            <input type="range" id="seek" aria-label="Video position" min="0" max="100" step="0.1" value="0">
+            <div class="control-row">
+              <button data-action="play" aria-label="Play video" id="play" data-icon="play"></button>
+              <button data-action="sound" aria-label="Mute" data-icon="volume"></button>
+              <span class="timer"><span id="current">0:00</span> / <span id="duration"></span></span>
+              <button data-action="speed" aria-label="Playback speed" title="Playback speed">1×</button>
+              <button data-action="fullscreen" aria-label="Fullscreen" data-icon="expand"></button>
+            </div>
+          </div>
+        </div>
+        <div class="arrows">
+          <button data-action="prev" aria-label="Previous lesson" title="Previous lesson (↑)" data-icon="up"></button>
+          <button data-action="next" aria-label="Next lesson" title="Next lesson (↓)" data-icon="down"></button>
+        </div>
+      </div>
+      <article>
+        <div class="meta">
+          <strong id="number"></strong><span class="dot"></span><span data-icon="clock"></span><span id="runtime"></span>
+          <button data-action="read">Recap <span data-icon="down"></span></button>
+          <button data-action="save" aria-label="Save lesson" data-icon="saved"></button>
+          <button data-action="share" aria-label="Share lesson" title="Share lesson" data-icon="share"></button>
+        </div>
+        <h1 id="title" lang="fil"></h1>
+        <p id="description" lang="fil"></p>
+        <div class="tabs">
+          <button data-action="recap" class="selected"><span data-icon="book"></span>Quick recap</button>
+          <button data-action="notes"><span data-icon="note"></span>My notes</button>
+        </div>
+        <div id="content"></div>
+        <div class="actions">
+          <button data-action="complete"></button>
+          <button class="primary" id="continue" data-action="next">Next lesson <span data-icon="right"></span></button>
+        </div>
+      </article>
+    </section>
+  </main>
+  <dialog aria-labelledby="dialog-title"><div id="modal"></div></dialog>
+  <div id="toast" role="status" hidden></div>
+</body>
+</html>

@@ -1,0 +1,75 @@
+<svg viewBox="0 0 800 520" xmlns="http://www.w3.org/2000/svg" fill="#15141c">
+  <defs>
+    <pattern id="checker" width="48" height="48" patternUnits="userSpaceOnUse"><path fill="#fcefcf" d="M0 0h24v24H0zm24 24h24v24H24z"/></pattern>
+    <pattern id="dots" width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(22)"><circle cx="4" cy="4" r="2.1"/></pattern>
+    <path id="spark" d="M0-39Q4-5 32 0Q4 4 0 39Q-4 4-32 0Q-4-5 0-39Z"/>
+    <g id="eye">
+      <ellipse rx="41" ry="58" fill="#fff4d7" stroke="#15141c" stroke-width="7"/>
+      <ellipse cx="14" cy="11" rx="24" ry="39"/>
+      <circle cx="21" cy="-10" r="8" fill="#fff4d7"/>
+    </g>
+    <g id="seed" stroke="#fff2cf" stroke-width="8" stroke-linecap="round">
+      <path d="M0 0l12-3m14 18 4-7m18-20 5 5"/>
+    </g>
+    <path id="receipt" d="M0 0l12 8 12-8 12 8 12-8 12 8 12-8 12 8 12-8 12 8 12-8 12 8 12-8 12 8 12-8 12 8 12-8 12 8 12-8 12 8 12-8 12 8 12-8 12 8 12-8v354l-12-8-12 8-12-8-12 8-12-8-12 8-12-8-12 8-12-8-12 8-12-8-12 8-12-8-12 8-12-8-12 8-12-8-12 8-12-8-12 8-12-8-12 8Z"/>
+  </defs>
+  <!-- Screen printed paper and the counter -->
+  <g transform="rotate(-5 410 275)">
+    <path fill="#294ccb" d="M65 102L704 76l30 368-651 9Z"/>
+    <path fill="#365cff" d="M40 71h666v363H40z"/>
+    <path fill="url(#dots)" opacity=".58" d="M40 71H331L159 433H40zm444 363L706 71v363Z"/>
+    <path d="M40 384h666v50H40z"/>
+    <path fill="url(#checker)" d="M40 384h666v50H40z"/>
+    <path fill="#ffcf32" d="M135 326l-79-46 76-6-52-61 93 19L86 88l119 76-4-100 68 63 60-96 12 97 95-55-30 94 139-34-92 96 109 10-89 82Z"/>
+  </g>
+  <!-- The shop's worried mascot -->
+  <g transform="rotate(-7 299 308)" stroke="#15141c" stroke-width="9" stroke-linejoin="round" stroke-linecap="round">
+    <path fill="#ff9e36" d="M121 374q-9 63 57 69 118 11 239-4 54-6 49-65z"/>
+    <path stroke="none" fill="url(#dots)" opacity=".42" d="M141 402q129 22 318-6-6 32-54 36-196 21-253-7Z"/>
+    <path fill="#7e3926" d="M129 315q-39 17-14 41-11 37 42 37h268q69-5 42-48 9-28-39-33Z"/>
+    <path fill="#ffdd35" d="M102 313q131-19 366-4l-33 43-54-9-43 33-41-27-94-7-43 27Z"/>
+    <path fill="#ef4928" d="M128 280q-67 28 8 47h297q70-15 8-49Z"/>
+    <path fill="#a7db39" d="M126 254q-50 12-35 40 18 24 49 6 21 36 63 6 36 29 72 1 40 29 67-1 36 24 76-6 42 31 66-1 19-26-26-47Z"/>
+    <path fill="#ffaa32" d="M102 253C112 59 414 2 465 221q15 48-21 51-111 7-304 4-39 0-38-23Z"/>
+    <path stroke="none" fill="url(#dots)" opacity=".52" d="M110 256q4-92 113-150-108 106-50 161h-43q-17 0-20-11Z"/>
+    <path fill="none" stroke="#ffda7e" stroke-width="12" d="M148 187q28-65 116-83"/>
+    <g stroke="none">
+      <use href="#seed" transform="translate(203 144) rotate(-13)"/>
+      <use href="#seed" transform="translate(292 111) rotate(26)"/>
+      <use href="#seed" transform="translate(153 217) rotate(-35)"/>
+      <use href="#eye" transform="translate(263 190) rotate(9)"/>
+      <use href="#eye" transform="translate(344 183) rotate(11)"/>
+    </g>
+    <path fill="none" d="M214 136q28-3 42-22m80-4q13 14 44 16m-89 146q23-27 56-8"/>
+    <path fill="#8ae8ff" d="M174 224q-32 34-9 46 37 10 9-46Z" stroke-width="6"/>
+    <path fill="none" stroke-width="6" d="M207 234l-7 9m20-7-6 9m182-22-7 10m21-8-6 10"/>
+    <path fill="none" stroke="#fff0c8" stroke-width="5" d="M148 410q27 16 86 11"/>
+  </g>
+  <!-- Receipt -->
+  <g transform="translate(483 88) rotate(10)">
+    <use href="#receipt" transform="translate(9 9)" opacity=".65"/>
+    <use href="#receipt" fill="#fff2d6"/>
+    <g text-anchor="middle" font-family="Courier New, monospace" font-weight="bold">
+      <text x="132" y="53" font-size="26" textLength="221" lengthAdjust="spacingAndGlyphs">MIA’S BURGERS</text>
+      <text x="132" y="76" font-size="16" letter-spacing="1">CUBAO / QC</text>
+      <path d="M18 92h228M18 156h228M18 264h228" stroke="#15141c" stroke-width="3" stroke-dasharray="8 5"/>
+      <text x="69" y="133" font-size="29">LIKES</text>
+      <text x="211" y="133" font-size="34">200</text>
+      <text x="86" y="226" font-size="33">ORDERS</text>
+      <text x="206" y="230" font-size="58">0</text>
+      <path fill="none" stroke="#ec3828" stroke-width="7" stroke-linecap="round" d="M231 175c-34-16-83 17-65 58 11 26 76 14 77-28 1-28-24-40-55-29m36-6c-30-6-67 22-62 59"/>
+      <path stroke="#15141c" stroke-width="39" stroke-dasharray="3 3 7 2 1 5 8 3 2 3 4 3 2 3 9 4 6 2" d="M29 303h206"/>
+    </g>
+  </g>
+  <!-- Blue thumbs-up sticker -->
+  <g transform="translate(404 79) rotate(13) scale(.85)">
+    <circle cx="4" cy="6" r="79"/>
+    <circle r="77" fill="#2266f5" stroke="#fff4d5" stroke-width="8"/>
+    <path fill="#fff4d5" d="M-49-4h19v47h-19zm26 0q24-15 24-45 24-10 19 30l-2 6h20q17 0 12 18L40 34q-3 10-15 10h-31l-17-6Z"/>
+  </g>
+  <use href="#spark" transform="translate(87 344) scale(.76)" fill="#fff2cc"/>
+  <use href="#spark" transform="translate(681 68) scale(.83)" fill="#beff61"/>
+  <use href="#spark" transform="translate(726 43) scale(.44)" fill="#fff2cc"/>
+  <use href="#spark" transform="translate(170 91) scale(.67)" fill="#fff2cc"/>
+  <path d="M69 162l-32-22m55 4-8-45m-22 91-41-5" fill="none" stroke="#fff2cc" stroke-width="10" stroke-linecap="round"/>
+</svg>

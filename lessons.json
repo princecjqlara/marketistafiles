@@ -1,0 +1,146 @@
+[
+  {
+    "title": "Tig-₱300 ang ads. Bakit 6x ang buyers?",
+    "hook": ["6X ANG","BUMILI?!"],
+    "chart": {"heading":"Cost per buyer","rows":[["Ad A · 1 buyer",300],["Ad B · 6 buyers",50]]},
+    "summary": "Sa burger shop ni Mia, 15 ang nagtanong sa unang ad pero isa lang ang bumili. Sa pangalawa, siyam ang nagtanong at anim ang bumili.",
+    "steps": [
+      { "label": "Equal spend", "detail": "Mia spent ₱300 on each of two ads." },
+      { "label": "Inquiries vs. sales", "detail": "Ad A got 15 inquiries and one sale. Ad B got nine inquiries and six sales." },
+      { "label": "Cost per buyer", "detail": "Divide spend by buyers. Ad A cost ₱300 per buyer, Ad B just ₱50." }
+    ],
+    "action": "Add an ad source column to your order log so you can match each payment to the ad that brought the buyer in."
+  },
+  {
+    "title": "Pangit ba ang ad o late ka lang mag-reply?",
+    "hook": ["LATE KA","NA!"],
+    "flow": [["5:36 PM","Inquiry"],["6:10 PM","Pickup"],["7:42 PM","Late reply"]],
+    "summary": "5:36 PM nagtanong si Liza para sa 6:10 na pickup. Nang sumagot si Mia ng 7:42, nasa Bulacan na si Liza.",
+    "steps": [
+      { "label": "Inquiry", "detail": "Record what the customer asked for and when they asked." },
+      { "label": "Qualified inquiry", "detail": "Check whether the location, budget and timing fit what you can offer." },
+      { "label": "Paid buyer", "detail": "Count the buyer once you’ve verified payment." }
+    ],
+    "action": "Review your last ten chats and mark where each one ended. Read the last message in every qualified chat that went quiet."
+  },
+  {
+    "title": "Limang sablay na umuubos ng kita mo",
+    "hook": ["BENTA PERO","LUGI?"],
+    "flow": [["₱399","Duo price"],["₱159","After costs"],["₱100","Ad limit"]],
+    "summary": "Full price ang bayad ng suki ni Mia basta hindi na siya pipila. Bago mag-discount, tingnan ang offer, gastos, budget, pag-order at tracking.",
+    "steps": [
+      { "label": "₱399 per Duo", "detail": "The customer gets two cheeseburgers, large fries and a confirmed pickup time." },
+      { "label": "₱159 before ads", "detail": "Food, packaging and other costs per order come to ₱240." },
+      { "label": "₱100 for ads", "detail": "Mia reserves ₱39 for overhead and ₱20 for pre-tax profit from each Duo." }
+    ],
+    "action": "Calculate your ad allowance on one first order. Subtract variable costs, a share of overhead and your target profit from the price."
+  },
+  {
+    "title": "Bakit nasa dulo ang best part ng ad mo?",
+    "hook": ["BALIGTAD","ANG AD MO!"],
+    "flow": [["Hook","Shuttle"],["Proof","Handoff"],["Action","DM DUO"]],
+    "summary": "Inuna ni Mia ang eksenang nasa 14th second. Kitang-kita agad na puwedeng kunin ang hapunan at umabot pa rin sa shuttle.",
+    "steps": [
+      { "label": "Hook the buyer", "detail": "Show the rush-hour clock and the shuttle about to leave." },
+      { "label": "Prove the promise", "detail": "Use a real counter clip to show the customer taking the bag in stride." },
+      { "label": "Ask for one action", "detail": "Hold the ₱399 offer on screen with “Message DUO before 5:45 PM.”" }
+    ],
+    "action": "Watch your commercial on mute. Move the shot that best shows the customer’s payoff into the first three seconds."
+  },
+  {
+    "title": "200 likes, zero orders. Sulit ba ang Boost?",
+    "hook": ["200 LIKES,","0 ORDERS"],
+    "flow": [["Boost","Engagement"],["200","Reactions"],["0","Orders"]],
+    "summary": "Post engagement ang pinili ni Mia. Pero ang kailangan niya pala ay mga customer na magme-message para magpa-reserve ng pickup.",
+    "steps": [
+      { "label": "Choose the goal", "detail": "Decide whether you want local awareness, messages or another action." },
+      { "label": "Boost Post", "detail": "Promote an existing post when the available goals and audience settings fit." },
+      { "label": "Ads Manager", "detail": "Compare spend across different video openings and match each ad to paid orders." }
+    ],
+    "action": "Check your audience map against the area you can serve, then put the exact pickup point in your ad."
+  },
+  {
+    "title": "₱300 vs ₱900. Puwede bang manalo ang maliit?",
+    "hook": ["MALIIT ANG","PUHUNAN?"],
+    "flow": [["Bid","Strategy"],["Action","Likelihood"],["Quality","Feedback"]],
+    "summary": "Kahit triple ang budget ng kalaban, may laban pa rin ang shop ni Mia sa feed ni Liza. Tatlong bagay ang tinitingnan sa ad auction.",
+    "steps": [
+      { "label": "Bid", "detail": "Your bidding strategy guides how much to offer for the desired result." },
+      { "label": "Estimated action rate", "detail": "For a conversation goal, how likely is Liza to send a message?" },
+      { "label": "Ad quality", "detail": "Feedback and misleading promises can affect how an ad competes." }
+    ],
+    "action": "Check one campaign’s objective, its ad set’s performance goal and the button on the ad. Do all three point to the same action?"
+  },
+  {
+    "title": "Magkano ba talaga ang puwedeng gastusin sa ads?",
+    "hook": ["KASYA BA","ANG ₱900?"],
+    "flow": [["₱900","Test budget"],["₱100","Per buyer"],["₱30","Per inquiry"]],
+    "summary": "May ₱900 si Mia matapos magbayad ng stock at sahod. Iisang lifetime budget ang paghahatian ng tatlong ads sa isang ad set.",
+    "steps": [
+      { "label": "12 pickup slots", "detail": "The kitchen can handle four extra orders a day for three days." },
+      { "label": "₱900 test budget", "detail": "Mia aims for nine new buyers at ₱100 each." },
+      { "label": "₱30 per inquiry", "detail": "At a 30% close rate, ten inquiries would yield three buyers for ₱300." }
+    ],
+    "action": "Multiply your target cost per buyer by your own inquiry-to-buyer rate. Try two possible rates if you’re still gathering data."
+  },
+  {
+    "title": "Bakit sa laundry shop napunta ang burger order?",
+    "hook": ["MALING","INBOX!"],
+    "flow": [["Campaign","Objective"],["Ad set","Audience"],["Ad","Creative"]],
+    "summary": "Sa laundry shop unang pumasok ang test message ni Mia. I-check kung aling Page ang tatanggap ng chat at aling ad account ang sisingilin.",
+    "steps": [
+      { "label": "Campaign", "detail": "Mia chooses Engagement because customers start orders in Messenger." },
+      { "label": "Ad set", "detail": "She selects Messenger conversations, the Cubao service area and ₱900 for three days." },
+      { "label": "Ad", "detail": "She checks the Page, video, caption and Send Message button for each version." }
+    ],
+    "action": "Preview a draft in Feed, Stories and Reels. Check that the price is visible and tap Send Message to verify the inbox."
+  },
+  {
+    "title": "Tatlong ads, isang panalo. Alin ang uulitin mo?",
+    "hook": ["ISA LANG","ANG SULIT"],
+    "chart": {"heading":"Cost per new buyer","rows":[["A · Cheese",300],["B · Oras",50],["C · Duo",150]]},
+    "summary": "Tig-₱300 ang ginastos ni Mia sa tatlong opening para sa parehong offer. Isa lang ang pumasa sa target na ₱100 kada bagong buyer.",
+    "steps": [
+      { "label": "A · Cheese", "detail": "15 inquiries led to one buyer at ₱300." },
+      { "label": "B · Oras", "detail": "Nine inquiries led to six buyers at ₱50 each." },
+      { "label": "C · Duo", "detail": "Six inquiries led to two buyers at ₱150 each." }
+    ],
+    "action": "Retest the strongest opening with one change, such as adding an exact pickup time. Give both versions the same time to collect payments."
+  },
+  {
+    "title": "“HM po?” Baka sa reply mo sila nawawala",
+    "hook": ["HM PO?","SEEN."],
+    "flow": [["Reply","₱399 Duo"],["Ask","How many?"],["Confirm","Pickup time"]],
+    "summary": "Kapag ₱399 lang ang sagot, paano malalaman ng buyer na pang-dalawa na ang hapunan? Ganito sinasagot ni Mia ang tanong sa presyo.",
+    "steps": [
+      { "label": "Reply quickly", "detail": "Give the price and what’s included while the customer still has time to buy." },
+      { "label": "Find the right fit", "detail": "Ask “Para ilan po?” to decide between a Solo, a Duo or a larger order." },
+      { "label": "Confirm the details", "detail": "Repeat the total, date, time and pickup point, then verify payment separately." }
+    ],
+    "action": "Draft an instant reply with your price, pickup point and one helpful question. Assign someone to check live availability and payments."
+  },
+  {
+    "title": "Dumami ang orders. Bakit bumaba ang kita?",
+    "hook": ["MORE SALES,","LESS KITA?"],
+    "chart": {"heading":"Amount left before fixed costs","rows":[["9 Duos",531],["10 Duos",510],["12 Duos",828]]},
+    "summary": "Isang Duo pa ang nabenta ni Mia, pero nabawasan ng ₱21 ang natira sa kanya. Ikumpara ang dagdag na gastos sa dagdag na kita.",
+    "steps": [
+      { "label": "First run", "detail": "Nine Duos and ₱900 in ad spend left ₱531 before fixed costs." },
+      { "label": "₱180 more on ads", "detail": "The tenth Duo contributed just ₱159, leaving ₱510 across the second run." },
+      { "label": "What if 12 sold?", "detail": "At the same ₱1,080 spend, 12 Duos would leave ₱828, up ₱297 from the first run." }
+    ],
+    "action": "Compare two similar periods after pending payments settle. Check how much more you kept and how many extra orders your staff can handle."
+  },
+  {
+    "title": "7 araw mula sa missed chat hanggang sa benta",
+    "hook": ["7 DAYS,","ANO NA?"],
+    "flow": [["Days 1–2","Prepare"],["Days 3–4","Launch"],["Days 5–7","Review"]],
+    "summary": "Inilipat ni Mia ang phone sa cashier at nilagyan ng listahan ng pickup slots. Nang bumalik si Liza, isang minuto lang ang hinintay niya.",
+    "steps": [
+      { "label": "Days 1–2", "detail": "Read missed inquiries and turn one real customer question into your opening." },
+      { "label": "Days 3–4", "detail": "Check the Page, billing and budget, preview the ads and test the chat before launch." },
+      { "label": "Days 5–7", "detail": "Check delivery, match chats to orders and flag pending payments for a later review." }
+    ],
+    "action": "Choose who will answer pickup questions during your busiest hour and give them an up-to-date list of available slots."
+  }
+]

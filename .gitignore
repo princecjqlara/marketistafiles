@@ -1,0 +1,14 @@
+/.omx/
+/data/
+/.stream-cache/
+/Masterclass-v11/
+/Production-v11/
+*.log
+.env
+.env.*
+!.env.example
+*.sqlite*
+contacts-*.csv
+*.mp4
+*.m4s
+node_modules/
