@@ -12,3 +12,5 @@ contacts-*.csv
 *.mp4
 *.m4s
 node_modules/
+
+.vercel

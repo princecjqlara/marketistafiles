@@ -1,7 +1,7 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
 import { once } from 'node:events'
-import { mkdtempSync, readFileSync, rmSync } from 'node:fs'
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { classroom } from './server.mjs'
@@ -10,7 +10,13 @@ import { exportContacts } from './contacts.mjs'
 test('course catalogue, streaming, password enforcement, private downloads and contact export', async t => {
   const dir = mkdtempSync(join(tmpdir(),'marketista-files-test-'))
   let now = new Date('2026-12-14T15:30:00Z')
-  const server = classroom(join(dir,'classroom.sqlite'), () => now)
+  // Keep the tests runnable on a clean checkout without private course assets.
+  const worksheet = '/resources/Ad-Tracker.xlsx'
+  writeFileSync(join(dir,'sample.xlsx'), 'private worksheet')
+  writeFileSync(join(dir,'0.m4s'), 'private video fragment')
+  const media = Array.from({length:12},()=>({dir,durations:[4]}))
+  const sheets = new Map([[worksheet,join(dir,'sample.xlsx')]])
+  const server = classroom(join(dir,'classroom.sqlite'), () => now, media, sheets)
   server.listen(0,'127.0.0.1')
   await once(server,'listening')
   t.after(async () => {
@@ -32,7 +38,6 @@ test('course catalogue, streaming, password enforcement, private downloads and c
   }
   for (const path of ['/auth.mjs','/data/classroom.sqlite','/.stream-cache/0/0.m4s','/Masterclass-v11/Motion-Cut/00-Facebook-Ads-Masterclass.mp4','/video/12'])
     assert.equal((await get(path)).status,404)
-  const worksheet = '/resources/Ad-Tracker.xlsx'
   assert.equal((await get(worksheet)).status,401)
   const account = await fetch(url + '/api/signup', {
     method:'POST',headers:{'content-type':'application/json'},

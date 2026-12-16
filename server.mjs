@@ -7,12 +7,7 @@ import { mediaHandler, prepareMedia } from './media.mjs'
 
 const root = dirname(fileURLToPath(import.meta.url))
 const course = join(root, 'Masterclass-v11')
-const media = prepareMedia()
 const lessons = JSON.parse(readFileSync(join(root, 'lessons.json'), 'utf8'))
-if (lessons.length !== media.length) throw Error('Check the lesson catalogue length.')
-const catalogue = JSON.stringify(lessons.map((lesson,i) => ({
-  ...lesson, duration:Math.floor(media[i].durations.reduce((sum,d) => sum+d,0))
-})))
 
 const assets = new Map(readdirSync(join(root, 'public')).map(file => ['/' + file, join(root, 'public', file)]))
 assets.set('/', assets.get('/index.html'))
@@ -36,7 +31,11 @@ function sendFile(req, res, file) {
   stream.pipe(res)
 }
 
-export function classroom(dbPath, now) {
+export function classroom(dbPath, now, media = prepareMedia(), sheets = resources) {
+  if (lessons.length !== media.length) throw Error('Check the lesson catalogue length.')
+  const catalogue = JSON.stringify(lessons.map((lesson,i) => ({
+    ...lesson, duration:Math.floor(media[i].durations.reduce((sum,d) => sum+d,0))
+  })))
   const auth = createAuth(dbPath, now)
   const stream = mediaHandler(media, now)
   const server = createServer((req, res) => {
@@ -53,13 +52,13 @@ export function classroom(dbPath, now) {
         return res.end(catalogue)
       }
       if (assets.has(path)) return sendFile(req, res, assets.get(path))
-      if (!path.startsWith('/watch/') && !resources.has(path)) return res.writeHead(404).end()
+      if (!path.startsWith('/watch/') && !sheets.has(path)) return res.writeHead(404).end()
       res.setHeader('Cache-Control', 'private, no-store')
       const user = auth.lookup(req)
       if (!user || user.needsChange) return res.writeHead(user ? 403 : 401).end()
       if (path.startsWith('/watch/')) return stream(req,res,path,user)
       res.setHeader('Content-Disposition', 'attachment')
-      return sendFile(req, res, resources.get(path))
+      return sendFile(req, res, sheets.get(path))
     } catch (error) {
       console.error('File request failed', error.code)
       res.writeHead(500).end()

@@ -1,5 +1,6 @@
 import { createReadStream, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
 import { createCipheriv, createHash, randomBytes } from 'node:crypto'
+import { lifetime, playlist } from './playlist.mjs'
 import { pipeline } from 'node:stream'
 import { execFileSync } from 'node:child_process'
 import { join } from 'node:path'
@@ -40,20 +41,6 @@ export function prepareMedia() {
 }
 
 if (import.meta.main) prepareMedia()
-
-const lifetime = 20 * 60 * 1000
-
-function playlist({durations},token) {
-  const base = '/watch/' + token + '/'
-  return [
-    '#EXTM3U','#EXT-X-VERSION:7','#EXT-X-PLAYLIST-TYPE:VOD','#EXT-X-MEDIA-SEQUENCE:0',
-    '#EXT-X-TARGETDURATION:' + Math.ceil(Math.max(...durations)),
-    '#EXT-X-MAP:URI="' + base + 'init.mp4"',
-    '#EXT-X-KEY:METHOD=AES-128,URI="' + base + 'key"',
-    ...durations.map((duration,index) => '#EXTINF:' + duration + ',\n' + base + index + '.m4s'),
-    '#EXT-X-ENDLIST',''
-  ].join('\n')
-}
 
 export function mediaHandler(media, now = () => new Date()) {
   const grants = new Map()

@@ -5,7 +5,7 @@ const manila = new Intl.DateTimeFormat('sv-SE', {
   timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit'
 })
 
-function nextChange(now) {
+export function nextChange(now) {
   const [year, month, day] = manila.format(now).split('-').map(Number)
   const due = day < 15 ? Date.UTC(year, month - 1, 15) : Date.UTC(year, month, 1)
   return new Date(due).toISOString().slice(0, 10)
@@ -18,7 +18,7 @@ class RequestError extends Error {
   }
 }
 
-function check(condition, message, status = 400) {
+export function check(condition, message, status = 400) {
   if (!condition) throw new RequestError(status, message)
 }
 
@@ -27,7 +27,7 @@ function text(value) {
   return value.trim()
 }
 
-function passwordHash(password, salt) {
+export function passwordHash(password, salt) {
   check(typeof password === 'string' && password.length >= 12 && password.length <= 128 && password.trim(),
     'Use a password of 12 to 128 characters.')
   return new Promise((resolve,reject) => {
@@ -36,25 +36,69 @@ function passwordHash(password, salt) {
   })
 }
 
-async function verifyPassword(account, password) {
+export async function verifyPassword(account, password) {
   const hash = await passwordHash(password, account?.salt ?? randomBytes(16))
   check(account && timingSafeEqual(account.hash, hash), 'Email or password is incorrect.', 401)
 }
 
-function digest(token) {
+export function digest(token) {
   return createHash('sha256').update(token).digest('hex')
 }
 
-function sessionId(req) {
+export function sessionId(req) {
   const token = /(?:^|;\s*)course_session=([a-f0-9]{64})(?:;|$)/.exec(req.headers.cookie)?.[1]
   return token ? digest(token) : ''
 }
 
-async function readBody(req) {
+export function writeCookie(res, token, secure) {
+  res.setHeader('Set-Cookie', `course_session=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${token ? sessionSeconds : 0}${secure ? '; Secure' : ''}`)
+}
+
+export function userProfile(row, now) {
+  if (!row?.email) return null
+  const { name, email, phone, nextChange } = row
+  return { name, email, phone, nextChange, needsChange: manila.format(now) >= nextChange }
+}
+
+export function emailAddress(value) {
+  const email = text(value).toLowerCase()
+  check(email.length <= 254 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email), 'Enter a valid email address.')
+  return email
+}
+
+export function contacts(data) {
+  const name = text(data.name)
+  const phone = text(data.phone ?? '')
+  check(name.length && name.length <= 100, 'Enter your name (up to 100 characters).')
+  check(!phone || (phone.length <= 32 && /^\+?[0-9 ()-]+$/.test(phone) &&
+    /^\d{7,15}$/.test(phone.replace(/\D/g, ''))), 'Enter a phone number with 7 to 15 digits.')
+  return { name, phone }
+}
+
+export function lessonPatch(data) {
+  const { id, saved, complete, seconds, note, playedAt } = data
+  check(Number.isInteger(id) && id >= 0 && id < 12, 'Invalid lesson.')
+  check([saved, complete, seconds, note].some(value => value !== undefined), 'No lesson changes.')
+  check([saved, complete].every(value => value === undefined || typeof value === 'boolean'), 'Invalid lesson status.')
+  check(seconds === undefined || (Number.isFinite(seconds) && seconds >= 0 && seconds <= 86400), 'Invalid playback position.')
+  check(playedAt === undefined || (Number.isSafeInteger(playedAt) && playedAt >= 0), 'Invalid playback timestamp.')
+  check(note === undefined || (typeof note === 'string' && note.length <= 4000 && !note.includes('\0')),
+    'Notes can contain up to 4,000 characters.')
+  return { id, saved, complete, seconds, note, playedAt }
+}
+
+export async function readPost(req, origin) {
+  check(req.method === 'POST', 'Unknown endpoint.', 404)
+  check((!req.headers.origin || req.headers.origin === origin) &&
+    (!req.headers['sec-fetch-site'] || req.headers['sec-fetch-site'] === 'same-origin'), 'Request origin rejected.', 403)
   check(/^application\/json(?:;|$)/i.test(req.headers['content-type']), 'Send JSON data.', 415)
   const chunks = []
   let size = 0
-  for await (const chunk of req) {
+  // A hosting adapter may have parsed the JSON before invoking the handler.
+  const body = req.body === undefined ? req : [
+    Buffer.isBuffer(req.body) ? req.body : Buffer.from(typeof req.body === 'string' ? req.body : JSON.stringify(req.body))
+  ]
+  for await (const chunk of body) {
     size += chunk.length
     check(size <= 32768, 'Request too large.', 413)
     chunks.push(chunk)
@@ -67,6 +111,21 @@ async function readBody(req) {
   }
   check(data && typeof data === 'object' && !Array.isArray(data), 'Expected a JSON object.')
   return data
+}
+
+export function jsonHandler(route) {
+  return async function handle(req, res) {
+    res.setHeader('Content-Type', 'application/json; charset=utf-8')
+    res.setHeader('Cache-Control', 'no-store')
+    try {
+      res.end(JSON.stringify(await route(req, res)))
+    } catch (error) {
+      const known = error instanceof RequestError
+      if (!known) console.error('Account request failed', error.code ?? error.name)
+      res.statusCode = known ? error.status : 500
+      res.end(JSON.stringify({ error: known ? error.message : 'Unable to complete your request.' }))
+    }
+  }
 }
 
 export function createAuth(dbPath, now = () => new Date()) {
@@ -114,9 +173,7 @@ export function createAuth(dbPath, now = () => new Date()) {
   }
 
   function profile(row) {
-    if (!row) return null
-    const { name, email, phone, nextChange } = row
-    return { name, email, phone, nextChange, needsChange: manila.format(now()) >= nextChange }
+    return userProfile(row, now())
   }
 
   function state(row) {
@@ -142,20 +199,13 @@ export function createAuth(dbPath, now = () => new Date()) {
       db.prepare('INSERT INTO sessions VALUES (?, ?, ?)').run(digest(token), row.id, time + sessionSeconds * 1000)
     }
     const secure = req.socket.encrypted || publicOrigin?.startsWith('https://')
-    res.setHeader('Set-Cookie', `course_session=${token}; Path=/; HttpOnly; SameSite=Lax; Max-Age=${row ? sessionSeconds : 0}${secure ? '; Secure' : ''}`)
+    writeCookie(res, token, secure)
     return state(row)
   }
 
   function saveLesson(row, data) {
     check(!profile(row).needsChange, 'Change your password to continue.', 403)
-    const { id, saved, complete, seconds, note, playedAt } = data
-    check(Number.isInteger(id) && id >= 0 && id < 12, 'Invalid lesson.')
-    check([saved, complete, seconds, note].some(value => value !== undefined), 'No lesson changes.')
-    check([saved, complete].every(value => value === undefined || typeof value === 'boolean'), 'Invalid lesson status.')
-    check(seconds === undefined || (Number.isFinite(seconds) && seconds >= 0 && seconds <= 86400), 'Invalid playback position.')
-    check(playedAt === undefined || (Number.isSafeInteger(playedAt) && playedAt >= 0), 'Invalid playback timestamp.')
-    check(note === undefined || (typeof note === 'string' && note.length <= 4000 && !note.includes('\0')),
-      'Notes can contain up to 4,000 characters.')
+    const { id, saved, complete, seconds, note, playedAt } = lessonPatch(data)
     const values = {
       saved: saved === undefined ? null : Number(saved),
       complete: complete === undefined ? null : Number(complete),
@@ -197,11 +247,8 @@ export function createAuth(dbPath, now = () => new Date()) {
   async function route(req, res) {
     const path = req.url.split('?')[0]
     if (req.method === 'GET' && path === '/api/me') return state(account(req))
-    check(req.method === 'POST', 'Unknown endpoint.', 404)
     const origin = publicOrigin || `${req.socket.encrypted ? 'https' : 'http'}://${req.headers.host}`
-    check((!req.headers.origin || req.headers.origin === origin) &&
-      (!req.headers['sec-fetch-site'] || req.headers['sec-fetch-site'] === 'same-origin'), 'Request origin rejected.', 403)
-    const data = await readBody(req)
+    const data = await readPost(req, origin)
     if (path === '/api/logout') return setSession(req, res, null)
     if (path === '/api/lesson' || path === '/api/password') {
       const row = account(req)
@@ -227,15 +274,10 @@ export function createAuth(dbPath, now = () => new Date()) {
 
     check(path === '/api/signup' || path === '/api/login', 'Unknown endpoint.', 404)
     throttle('ip:' + req.socket.remoteAddress, 60)
-    const email = text(data.email).toLowerCase()
-    check(email.length <= 254 && /^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(email), 'Enter a valid email address.')
+    const email = emailAddress(data.email)
     throttle('email:' + email, 10)
     if (path === '/api/signup') {
-      const name = text(data.name)
-      const phone = text(data.phone ?? '')
-      check(name.length && name.length <= 100, 'Enter your name (up to 100 characters).')
-      check(!phone || (phone.length <= 32 && /^\+?[0-9 ()-]+$/.test(phone) &&
-        /^\d{7,15}$/.test(phone.replace(/\D/g, ''))), 'Enter a phone number with 7 to 15 digits.')
+      const { name, phone } = contacts(data)
       const salt = randomBytes(16)
       const hash = await passwordHash(data.password, salt)
       const result = db.prepare(`INSERT INTO users (name,email,phone,salt,hash,nextChange)
@@ -253,18 +295,5 @@ export function createAuth(dbPath, now = () => new Date()) {
     return setSession(req, res, byEmail.get(email))
   }
 
-  async function handle(req, res) {
-    res.setHeader('Content-Type', 'application/json; charset=utf-8')
-    res.setHeader('Cache-Control', 'no-store')
-    try {
-      res.end(JSON.stringify(await route(req, res)))
-    } catch (error) {
-      const known = error instanceof RequestError
-      if (!known) console.error('Account request failed', error.code ?? error.name)
-      res.statusCode = known ? error.status : 500
-      res.end(JSON.stringify({ error: known ? error.message : 'Unable to complete your request.' }))
-    }
-  }
-
-  return { handle, lookup: req => profile(account(req)), close: () => db.close() }
+  return { handle: jsonHandler(route), lookup: req => profile(account(req)), close: () => db.close() }
 }
