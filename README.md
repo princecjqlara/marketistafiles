@@ -20,6 +20,7 @@ The repository contains the application code and public artwork. Supply the priv
 
 - `public/`, `package.json`, `server.mjs`, `media.mjs`, `playlist.mjs`, `auth.mjs`, `contacts.mjs`, `lessons.json`
 - `Masterclass-v11/Motion-Cut/` with all twelve numbered MP4s from 00 through 11
+- `screenstutorial/PH-Guide/Facebook-Ads-Taglish.mp4` for the chaptered tutorial. The media tools package it as stream 12 after the twelve lessons.
 - `Masterclass-v11/Course/Ad-Tracker.xlsx` and `Masterclass-v11/Course/Presenter-calculator.xlsx`
 
 The app reads local copies of the videos in the shared Drive folder. Replacing the originals on Drive does not update the site. Restart the server after changing the catalogue. When a source changes or the cache is missing, the server uses FFmpeg to package the lessons into short segments without re-encoding. Set `FFMPEG` to the executable path or put it on PATH. Run `npm run prepare-media` to prepare the cache in advance. Allow about 6.8 GB for `.stream-cache/`. Keep it private alongside the original videos.
@@ -46,7 +47,7 @@ Run `npm run contacts -- --cloud` from a trusted machine with the Supabase setti
 
 Run a single server with persistent private storage. Set `HOST` and `PORT` for the host, `DATA_DIR` for the data directory and `PUBLIC_ORIGIN` to the exact HTTPS site origin. Use HTTPS outside localhost so browser decryption works. Disable shared caching for `/watch/`, `/api/` and `/resources/`. Configure per-client rate limits at the proxy. Built-in login throttling tracks the direct peer and is local to one process. Only expose the Node service through the proxy. A static file host cannot run the account and video routes.
 
-All 12 videos require login. Playback uses encrypted HLS segments, 20-minute session-bound grants, request throttling and a masked account overlay. The original MP4s have no direct web route. Browser playback still delivers content to an authorized device. These measures deter casual copying and link reuse. They cannot prevent a determined viewer from saving or recording playback. Licensed DRM would require a separate packaging and license service.
+All 12 lessons and the chaptered tutorial require login. Shared links open the course page. The player supports play, pause, seeking, ten-second skips, mute, fullscreen, and playback speeds from 0.5× through 2×. Playback uses encrypted HLS segments, 20-minute session-bound grants, request throttling and a masked account overlay. The original MP4s have no direct web route. Browser playback still delivers content to an authorized device. These measures deter casual copying and link reuse. They cannot prevent a determined viewer from saving or recording playback. Licensed DRM would require a separate packaging and license service.
 
 Review permissions on the original shared Drive folder separately. Account checks on the website do not restrict Drive links. Review the instructor’s notes on examples and service terms before launch. Use your own privacy notice and data retention policy. There is no email verification, forgotten-password delivery or paid enrollment system.
 

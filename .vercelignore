@@ -5,6 +5,7 @@
 data/
 Masterclass-v11/
 Production-v11/
+screenstutorial/
 *.sqlite*
 contacts-*.csv
 *.log

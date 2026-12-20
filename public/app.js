@@ -21,6 +21,22 @@ const drafts = new Map()
 const record = (i = id) => records[i] || {}
 const available = () => user && !user.needsChange
 const lessonUrl = i => location.pathname + '?lesson=' + (i + 1)
+const tutorialId = 12
+let chapters = [], chapterIndex = 0
+const chapterUrl = i => location.pathname + '?tutorial=' + (i + 1)
+
+function restoreLessonPlayer() {
+  if (player.parentElement === $('#tutorial-player')) $('.player-group').prepend(player)
+  $('#tutorial-view').hidden = true
+}
+
+function route() {
+  const part = new URLSearchParams(location.search).get('tutorial')
+  if (part && /^[1-9]\d*$/.test(part)) return showTutorial(Number(part) - 1, false)
+  const next = fromUrl()
+  if (next == null) showHome(false)
+  else showLesson(next, false)
+}
 function fromUrl() {
   const n = Number(new URLSearchParams(location.search).get('lesson')) - 1
   return lessons[n] ? n : null
@@ -72,6 +88,7 @@ function showHome(push = true) {
     if (location.search) history.pushState(null,'',location.pathname)
   }
   resetPlayer()
+  restoreLessonPlayer()
   id = null
   dialog.close()
   $('#classroom').hidden = true
@@ -146,9 +163,8 @@ function applySession(state) {
   $('#account').innerHTML = user
     ? `<button data-action="profile" aria-label="Account"><b>${esc(user.name[0].toUpperCase())}</b><span>${esc(user.name.split(' ')[0])}</span>${icon('down',16)}</button>`
     : '<button data-action="login">Log in</button><button class="primary" data-action="signup">Sign up</button>'
-  const next = fromUrl()
-  if (next == null) showHome(false)
-  else showLesson(next, false)
+  chapters = []
+  route()
   if (user?.needsChange) requireAccount()
 }
 
@@ -199,7 +215,7 @@ async function update(patch, index = id) {
     if (!playback) records[index] = {...record(index), ...patch}
     if ('saved' in patch || 'complete' in patch) {
       if (id == null) renderHome()
-      else renderStatus()
+      else if (id !== tutorialId) renderStatus()
     }
     return true
   } catch (err) {
@@ -279,6 +295,7 @@ function endRecap() {
 }
 
 function resetPlayer() {
+  if (player.classList.contains('expanded')) setExpanded(false)
   started = false
   dispose?.()
   dispose = null
@@ -293,6 +310,7 @@ function showLesson(next, push = true) {
   if (push) savePosition()
   const direction = id == null || next >= id ? 1 : -1
   resetPlayer()
+  restoreLessonPlayer()
   if (push && id !== next) history.pushState(null, '', lessonUrl(next))
   id = next
   $('#home').hidden = true
@@ -333,9 +351,10 @@ function showLesson(next, push = true) {
 async function streamError(error) {
   const failed = id
   savePosition()
+  if (id === tutorialId && video.readyState) lastPosition = video.currentTime
   resetPlayer()
   $('#buffer').hidden = true
-  $('#poster').hidden = false
+  $('#poster').hidden = id === tutorialId
   setPlayerState()
   try {
     const state = await request('/api/me')
@@ -350,11 +369,11 @@ async function streamError(error) {
 }
 
 function timeline(t) {
-  const length = video.duration || lessons[id].duration
+  const length = video.duration || lessons[id]?.duration || 0
   $('#current').textContent = time(t)
   seek.max = length
   seek.value = t
-  seek.style.setProperty('--percent', t / length * 100 + '%')
+  seek.style.setProperty('--percent', (length ? t / length * 100 : 0) + '%')
   seek.setAttribute('aria-valuetext',time(t) + ' of ' + time(length))
 }
 
@@ -387,6 +406,7 @@ async function play() {
 }
 
 function savePosition() {
+  if (id === tutorialId) return
   if (!started || !available() || !video.readyState || video.ended || id == null) return
   lastPosition = video.currentTime
   return update({seconds:lastPosition})
@@ -413,13 +433,19 @@ video.onpause = () => {
 }
 video.ontimeupdate = () => {
   if (id != null && video.readyState) timeline(video.currentTime)
+  if (id === tutorialId) {
+    if (video.readyState >= 2 && !video.seeking && !video.paused) syncChapter()
+    return
+  }
   if (Math.abs(video.currentTime - lastPosition) > 5) savePosition()
 }
 video.onended = async () => {
   started = false
   lastPosition = 0
+  if (id === tutorialId) { setPlayerState(); return }
   if (available()) update({complete:true, seconds:0})
   if (document.fullscreenElement) await document.exitFullscreen()
+  if (player.classList.contains('expanded')) setExpanded(false)
   endRecap()
 }
 seek.oninput = () => {
@@ -436,16 +462,56 @@ player.oncontextmenu = event => event.preventDefault()
 document.addEventListener('visibilitychange',() => {
   if (document.hidden) savePosition()
 })
-video.onseeked = () => { if (video.paused) savePosition() }
+video.onseeked = () => {
+  if (id === tutorialId) syncChapter()
+  else if (video.paused) savePosition()
+}
 window.addEventListener('pagehide',savePosition)
 window.onpopstate = () => {
   savePosition()
-  if (fromUrl() == null) showHome(false)
-  else showLesson(fromUrl(), false)
+  route()
 }
-document.onfullscreenchange = () => action('fullscreen').innerHTML = icon(document.fullscreenElement ? 'shrink' : 'expand')
+function syncFullscreen() {
+  const expanded = !!document.fullscreenElement || player.classList.contains('expanded')
+  const button = action('fullscreen')
+  button.innerHTML = icon(expanded ? 'shrink' : 'expand')
+  button.setAttribute('aria-label', expanded ? 'Exit fullscreen' : 'Fullscreen')
+  button.setAttribute('aria-pressed', String(expanded))
+  reveal()
+}
+
+function setExpanded(expanded) {
+  player.classList.toggle('expanded',expanded)
+  syncFullscreen()
+}
+
+async function fullscreen() {
+  if (document.fullscreenElement) return document.exitFullscreen()
+  if (player.classList.contains('expanded')) return setExpanded(false)
+  if (document.fullscreenEnabled && player.requestFullscreen) {
+    try { await player.requestFullscreen(); return } catch { /* Use the viewport on browsers that decline fullscreen. */ }
+  }
+  setExpanded(true)
+}
+
+function skip(seconds) {
+  if (!available() || !Number.isFinite(video.duration)) return
+  video.currentTime = Math.max(0,Math.min(video.duration,video.currentTime + seconds))
+  reveal()
+}
+
+$('#speed').onchange = event => {
+  video.defaultPlaybackRate = video.playbackRate = Number(event.target.value)
+  reveal()
+}
+document.onfullscreenchange = syncFullscreen
 
 function move(delta, stayPlaying = false) {
+  if (id === tutorialId) {
+    const next = chapterIndex + delta
+    if (chapters[next]) showTutorial(next, true, stayPlaying && !video.paused)
+    return
+  }
   const next = id + delta
   if (!lessons[next]) return
   const resume = stayPlaying && !video.paused
@@ -469,24 +535,88 @@ function resources() {
       ${icon('folder',24)}<span>${title}<small>${detail}</small></span>${icon(available() ? 'download' : 'lock')}</a>`).join('')}`)
 }
 
-async function showTutorial() {
-  if (!requireAccount()) return
-  const response = await fetch('/resources/tutorial')
-  if (!response.ok) throw new Error('Hindi mabuksan ang tutorial. Subukan ulit.')
-  const chapters = await response.json()
-  openModal('Tutorial sa Facebook Ads', `<ol class="chapters" lang="fil">${chapters.map(({seconds,title,url},i) =>
-    `<li><a class="resource" href="${esc(url)}" target="_blank" rel="noopener"><strong>${time(seconds)}</strong>
-      <span><small>Part ${pad(i)}</small>${esc(title)}</span></a></li>`
-  ).join('')}</ol>`)
+function selectChapter(index) {
+  chapterIndex = index
+  document.title = chapters[index].title + ' · Tutorial sa Facebook Ads'
+  for (const link of $('#tutorial-chapters').querySelectorAll('a')) {
+    if (Number(link.dataset.chapter) === index) link.setAttribute('aria-current','true')
+    else link.removeAttribute('aria-current')
+  }
+}
+
+function syncChapter() {
+  const current = chapters.findLastIndex(part => part.seconds <= video.currentTime)
+  if (current >= 0 && current !== chapterIndex) {
+    selectChapter(current)
+    history.replaceState(null,'',chapterUrl(current))
+  }
+}
+
+async function showTutorial(index = 0, push = true, autoplay = false) {
+  if (push && location.search !== '?tutorial=' + (index + 1)) history.pushState(null,'',chapterUrl(index))
+  if (!available()) {
+    showHome(false)
+    requireAccount()
+    return
+  }
+  const session = records
+  const requested = location.search
+  if (!chapters.length) {
+    try {
+      const response = await fetch('/resources/tutorial')
+      if (!response.ok) throw new Error()
+      const result = await response.json()
+      if (session !== records || location.search !== requested) return
+      chapters = result
+    } catch {
+      if (location.search === requested) {
+        showHome(false)
+        toast('Hindi mabuksan ang tutorial. Subukan ulit.')
+      }
+      return
+    }
+  }
+  if (!chapters[index]) {
+    index = 0
+    history.replaceState(null,'',chapterUrl(index))
+  }
+  if (id !== tutorialId || !dispose) {
+    savePosition()
+    resetPlayer()
+    id = tutorialId
+    $('#tutorial-player').append(player)
+    $('#classroom').hidden = $('#home').hidden = true
+    $('#tutorial-view').hidden = false
+    dialog.close()
+    $('nav [data-action=home]').classList.remove('selected')
+    action('course').classList.add('selected')
+    player.classList.remove('locked')
+    $('#watermark').textContent = 'Marketista Files · '+user.email.slice(0,2)+'•••'+user.email.slice(-6)
+    $('#poster').hidden = $('#buffer').hidden = true
+    $('#duration').textContent = '–:––'
+    $('#tutorial-chapters').innerHTML = chapters.map(({seconds,title},i) =>
+      `<li><a class="resource" href="${chapterUrl(i)}" data-chapter="${i}"><strong>${time(seconds)}</strong>
+        <span><small>Part ${pad(i)}</small>${esc(title)}</span></a></li>`
+    ).join('')
+    dispose = attachStream(video,id,streamError)
+    setPlayerState()
+    window.scrollTo(0,0)
+  }
+  dialog.close()
+  selectChapter(index)
+  lastPosition = chapters[index].seconds
+  if (video.readyState) video.currentTime = lastPosition
+  timeline(lastPosition)
+  if (autoplay && video.paused) play()
 }
 
 async function share() {
-  const url = new URL(lessonUrl(id),location.href).href
+  const url = new URL(id === tutorialId ? chapterUrl(chapterIndex) : lessonUrl(id),location.href).href
   try {
     if (navigator.share) await navigator.share({title:document.title,url})
-    else { await navigator.clipboard.writeText(url); toast('Lesson link copied') }
+    else { await navigator.clipboard.writeText(url); toast('Video link copied') }
   } catch (e) {
-    if (e.name !== 'AbortError') openModal('Share lesson',`<input readonly aria-label="Lesson URL" value="${esc(url)}">`)
+    if (e.name !== 'AbortError') openModal('Share video',`<input readonly aria-label="Video page URL" value="${esc(url)}">`)
   }
 }
 
@@ -547,30 +677,24 @@ const actions = {
     action('sound').innerHTML = icon(video.muted ? 'muted' : 'volume')
     action('sound').setAttribute('aria-label', video.muted ? 'Unmute' : 'Mute')
   },
-  speed: () => {
-    const rates = [1,1.25,1.5,1.75,2,0.75]
-    video.defaultPlaybackRate = video.playbackRate = rates[(rates.indexOf(video.playbackRate)+1)%rates.length]
-    action('speed').textContent = video.playbackRate + '×'
-    reveal()
-  },
-  fullscreen: () => {
-    if (document.fullscreenElement) return document.exitFullscreen()
-    if (player.requestFullscreen) return player.requestFullscreen()
-    if (video.webkitEnterFullscreen && available()) return video.webkitEnterFullscreen()
-    toast('Fullscreen unavailable')
-  }
+  back10: () => skip(-10),
+  forward10: () => skip(10),
+  fullscreen
 }
 
 dialog.oncancel = () => { pendingPlay = false }
 document.onclick = async event => {
   if (!(event.target instanceof Element)) return
   if (event.target === dialog) { pendingPlay = false; dialog.close() }
-  const target = event.target.closest('[data-lesson],[data-action]')
+  const target = event.target.closest('[data-lesson],[data-action],[data-chapter]')
   if (!(target instanceof HTMLElement) || !lessons) return
+  if (target.hasAttribute('data-chapter') && (event.ctrlKey || event.metaKey || event.shiftKey || event.altKey)) return
   event.preventDefault()
   try {
     if (target.dataset.action === 'close') pendingPlay = false
-    if (target.dataset.lesson) {
+    if (target.dataset.chapter !== undefined) {
+      await showTutorial(Number(target.dataset.chapter),true,true)
+    } else if (target.dataset.lesson) {
       showLesson(Number(target.dataset.lesson))
       if (available()) play()
     }
@@ -579,10 +703,14 @@ document.onclick = async event => {
 }
 document.onkeydown = event => {
   if (!(event.target instanceof Element)) return
+  if (event.key === 'Escape' && player.classList.contains('expanded')) return setExpanded(false)
   if (dialog.open || !lessons || id == null || event.target.matches('input,textarea,select') || event.altKey || event.ctrlKey || event.metaKey) return
   if (event.key === 'ArrowDown' || event.key === 'ArrowUp') {
     event.preventDefault()
     move(event.key === 'ArrowDown' ? 1 : -1,true)
+  } else if (event.key === 'ArrowLeft' || event.key === 'ArrowRight') {
+    event.preventDefault()
+    skip(event.key === 'ArrowLeft' ? -10 : 10)
   } else if (event.code === 'Space' && !event.target.closest('button,a,summary')) {
     event.preventDefault()
     play()

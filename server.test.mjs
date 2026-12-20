@@ -14,7 +14,7 @@ test('course catalogue, streaming, password enforcement, private downloads and c
   const worksheet = '/resources/Ad-Tracker.xlsx'
   writeFileSync(join(dir,'sample.xlsx'), 'private worksheet')
   writeFileSync(join(dir,'0.m4s'), 'private video fragment')
-  const media = Array.from({length:12},()=>({dir,durations:[4]}))
+  const media = Array.from({length:13},()=>({dir,durations:[4]}))
   const sheets = new Map([[worksheet,join(dir,'sample.xlsx')]])
   const server = classroom(join(dir,'classroom.sqlite'), () => now, media, sheets)
   server.listen(0,'127.0.0.1')
@@ -45,11 +45,13 @@ test('course catalogue, streaming, password enforcement, private downloads and c
     body:JSON.stringify({name:'=1+2',email:'demo@example.org',phone:'+63 900 000 0000',password:'a private test string'})
   })
   const cookie = account.headers.get('set-cookie').split(';')[0]
+  assert.equal((await get('/screenstutorial/PH-Guide/Facebook-Ads-Taglish.mp4',{cookie})).status,404)
+  assert.equal((await get('/watch/12/stream.m3u8',{cookie,'sec-fetch-site':'cross-site'})).status,403)
   const chapters = await (await get('/resources/tutorial',{cookie})).json()
   assert.deepEqual(chapters.map(chapter => chapter.seconds), [0,114,441,514,825,891,967,1063])
-  for (const {seconds,title,url} of chapters) {
-    assert.ok(title)
-    assert.equal(new URL(url).searchParams.get('t'), seconds + 's')
+  for (const chapter of chapters) {
+    assert.ok(chapter.title)
+    assert.deepEqual(Object.keys(chapter).sort(), ['seconds','title'])
   }
   const second = await fetch(url + '/api/login', {
     method:'POST',headers:{'content-type':'application/json'},
@@ -57,7 +59,7 @@ test('course catalogue, streaming, password enforcement, private downloads and c
   })
   const otherCookie = second.headers.get('set-cookie').split(';')[0]
   let keyPath, partPath
-  for (let i=0;i<12;i++) {
+  for (let i=0;i<media.length;i++) {
     assert.equal((await get('/video/'+i,{cookie})).status,404)
     const manifest = '/watch/'+i+'/stream.m3u8'
     assert.equal((await get(manifest)).status,401)

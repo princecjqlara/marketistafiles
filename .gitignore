@@ -3,6 +3,7 @@
 /.stream-cache/
 /Masterclass-v11/
 /Production-v11/
+/screenstutorial/
 *.log
 .env
 .env.*

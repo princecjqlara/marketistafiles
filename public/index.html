@@ -75,12 +75,21 @@
           <button id="toggle" data-action="play" aria-label="Play video"><span class="play-circle" data-icon="play"></span></button>
           <div id="buffer" hidden></div>
           <div class="controls">
+            <div class="playback-tools">
+              <button data-action="back10" aria-label="Back 10 seconds" title="Back 10 seconds">−10s</button>
+              <button data-action="forward10" aria-label="Forward 10 seconds" title="Forward 10 seconds">+10s</button>
+              <button data-action="share" aria-label="Share video link" title="Share video link" data-icon="share"></button>
+            </div>
             <input type="range" id="seek" aria-label="Video position" min="0" max="100" step="0.1" value="0">
             <div class="control-row">
               <button data-action="play" aria-label="Play video" id="play" data-icon="play"></button>
               <button data-action="sound" aria-label="Mute" data-icon="volume"></button>
               <span class="timer"><span id="current">0:00</span> / <span id="duration"></span></span>
-              <button data-action="speed" aria-label="Playback speed" title="Playback speed">1×</button>
+              <select id="speed" aria-label="Playback speed" title="Playback speed">
+                <option value="0.5">0.5×</option><option value="0.75">0.75×</option>
+                <option value="1" selected>1×</option><option value="1.25">1.25×</option>
+                <option value="1.5">1.5×</option><option value="1.75">1.75×</option><option value="2">2×</option>
+              </select>
               <button data-action="fullscreen" aria-label="Fullscreen" data-icon="expand"></button>
             </div>
           </div>
@@ -109,6 +118,14 @@
           <button class="primary" id="continue" data-action="next">Next lesson <span data-icon="right"></span></button>
         </div>
       </article>
+    </section>
+  </main>
+  <main id="tutorial-view" hidden lang="fil">
+    <div id="tutorial-player"></div>
+    <section aria-labelledby="tutorial-title">
+      <h1 id="tutorial-title">Tutorial sa Facebook Ads</h1>
+      <button class="secondary" data-action="share"><span data-icon="share"></span>I-share ang part</button>
+      <ol class="chapters" id="tutorial-chapters" aria-label="Mga part"></ol>
     </section>
   </main>
   <dialog aria-labelledby="dialog-title"><div id="modal"></div></dialog>

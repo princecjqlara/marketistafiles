@@ -2,6 +2,7 @@ import { existsSync, readFileSync, readdirSync, writeFileSync } from 'node:fs'
 import { createHash } from 'node:crypto'
 import { setTimeout as wait } from 'node:timers/promises'
 import { storageRequest, uploadPrivate } from './storage.mjs'
+import { videoSources } from './video-sources.mjs'
 
 const bucket = await storageRequest('/storage/v1/bucket/marketista-files')
 if (!bucket.ok || (await bucket.json()).public !== false) throw Error('Create the private marketista-files bucket first')
@@ -31,7 +32,7 @@ async function send(name, file) {
 for (const sheet of ['Ad-Tracker.xlsx','Presenter-calculator.xlsx']) {
   await send(sheet,'Masterclass-v11/Course/'+sheet)
 }
-for (let i=0; i<12; i++) {
+for (const i of videoSources().keys()) {
   const dir = root+'/'+i
   const deadline = Date.now()+15*60*1000
   while (!existsSync(dir+'/ready')) {

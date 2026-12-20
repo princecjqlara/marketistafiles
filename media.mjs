@@ -1,23 +1,19 @@
-import { createReadStream, existsSync, mkdirSync, readFileSync, readdirSync, statSync, writeFileSync } from 'node:fs'
+import { createReadStream, existsSync, mkdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
 import { createCipheriv, createHash, randomBytes } from 'node:crypto'
 import { lifetime, playlist } from './playlist.mjs'
 import { pipeline } from 'node:stream'
 import { execFileSync } from 'node:child_process'
-import { join } from 'node:path'
+import { basename, join } from 'node:path'
+import { videoSources } from './video-sources.mjs'
 
 const root = import.meta.dirname
-const source = join(root, 'Masterclass-v11', 'Motion-Cut')
 const cache = join(root, '.stream-cache')
 const ffmpeg = process.env.FFMPEG || 'ffmpeg'
 
 // Prepare once at server startup. No original or cache path is served as a static file.
 export function prepareMedia() {
-  const files = readdirSync(source).filter(name => /^\d\d-.*\.mp4$/.test(name)).sort()
-  if (files.length !== 12 || files.some((name,i) => parseInt(name,10) !== i)) {
-    throw Error('Check the numbered videos in Masterclass-v11/Motion-Cut.')
-  }
-  return files.map((name,id) => {
-    const input = join(source,name)
+  return videoSources().map((input,id) => {
+    const name = basename(input)
     const dir = join(cache,String(id))
     const marker = join(dir,'source.json')
     const playlist = join(dir,'stream.m3u8')

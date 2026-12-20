@@ -33,7 +33,7 @@ function sendFile(req, res, file) {
 }
 
 export function classroom(dbPath, now, media = prepareMedia(), sheets = resources) {
-  if (lessons.length !== media.length) throw Error('Check the lesson catalogue length.')
+  if (lessons.length + 1 !== media.length) throw Error('Expected the lesson streams followed by the tutorial.')
   const catalogue = JSON.stringify(lessons.map((lesson,i) => ({
     ...lesson, duration:Math.floor(media[i].durations.reduce((sum,d) => sum+d,0))
   })))
