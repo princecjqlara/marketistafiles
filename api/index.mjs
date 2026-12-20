@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { createCloudAuth } from '../cloud-auth.mjs'
 import { createStream } from '../cloud-media.mjs'
 import { readPrivate } from '../storage.mjs'
+import { tutorial } from '../tutorial.mjs'
 
 const media = JSON.parse(readFileSync(new URL('../streams.json', import.meta.url), 'utf8'))
 const lessons = JSON.parse(readFileSync(new URL('../lessons.json', import.meta.url), 'utf8'))
@@ -34,9 +35,13 @@ export default async function handler(req,res) {
       return await stream(req,res,path)
     }
     const match = /^\/resources\/(Ad-Tracker|Presenter-calculator)\.xlsx$/.exec(path)
-    if (!match) return res.writeHead(404).end()
+    if (!match && path !== '/resources/tutorial') return res.writeHead(404).end()
     const user = await auth.lookup(req)
     if (!user || user.needsChange) return res.writeHead(user ? 403 : 401).end()
+    if (path === '/resources/tutorial') {
+      res.setHeader('Content-Type','application/json; charset=utf-8')
+      return res.end(JSON.stringify(tutorial))
+    }
     const file = match[1]+'.xlsx'
     const data = await readPrivate(file)
     res.setHeader('Content-Disposition','attachment; filename="'+file+'"')

@@ -4,6 +4,7 @@ import { join, extname, dirname } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createAuth } from './auth.mjs'
 import { mediaHandler, prepareMedia } from './media.mjs'
+import { tutorial } from './tutorial.mjs'
 
 const root = dirname(fileURLToPath(import.meta.url))
 const course = join(root, 'Masterclass-v11')
@@ -52,10 +53,14 @@ export function classroom(dbPath, now, media = prepareMedia(), sheets = resource
         return res.end(catalogue)
       }
       if (assets.has(path)) return sendFile(req, res, assets.get(path))
-      if (!path.startsWith('/watch/') && !sheets.has(path)) return res.writeHead(404).end()
+      if (!path.startsWith('/watch/') && !sheets.has(path) && path !== '/resources/tutorial') return res.writeHead(404).end()
       res.setHeader('Cache-Control', 'private, no-store')
       const user = auth.lookup(req)
       if (!user || user.needsChange) return res.writeHead(user ? 403 : 401).end()
+      if (path === '/resources/tutorial') {
+        res.setHeader('Content-Type','application/json; charset=utf-8')
+        return res.end(JSON.stringify(tutorial))
+      }
       if (path.startsWith('/watch/')) return stream(req,res,path,user)
       res.setHeader('Content-Disposition', 'attachment')
       return sendFile(req, res, sheets.get(path))

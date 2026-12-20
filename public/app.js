@@ -461,11 +461,23 @@ function profile() {
 }
 
 function resources() {
-  openModal('Course resources', `<p>Use these Excel worksheets as you follow Mia’s campaign.</p>${[
+  openModal('Course resources', `<button class="resource" data-action="tutorial" lang="fil">${icon('play',24)}Tutorial sa Facebook Ads</button>
+    <p>Use these Excel worksheets as you follow Mia’s campaign.</p>${[
     ['Ad-Tracker','Ad tracker','Track inquiries, orders and ad spend.'],
     ['Presenter-calculator','Budget calculator','Work out how much you can spend per order.']
   ].map(([file,title,detail])=>`<a class="resource" ${available() ? `download href="/resources/${file}.xlsx"` : 'href="#" data-action="join"'}>
       ${icon('folder',24)}<span>${title}<small>${detail}</small></span>${icon(available() ? 'download' : 'lock')}</a>`).join('')}`)
+}
+
+async function showTutorial() {
+  if (!requireAccount()) return
+  const response = await fetch('/resources/tutorial')
+  if (!response.ok) throw new Error('Hindi mabuksan ang tutorial. Subukan ulit.')
+  const chapters = await response.json()
+  openModal('Tutorial sa Facebook Ads', `<ol class="chapters" lang="fil">${chapters.map(({seconds,title,url},i) =>
+    `<li><a class="resource" href="${esc(url)}" target="_blank" rel="noopener"><strong>${time(seconds)}</strong>
+      <span><small>Part ${pad(i)}</small>${esc(title)}</span></a></li>`
+  ).join('')}</ol>`)
 }
 
 async function share() {
@@ -487,7 +499,7 @@ const actions = {
   },
   grid: () => setLayout('grid'), list: () => setLayout('list'),
   login: () => accountForm('login'), signup: () => accountForm('signup'),
-  password: () => accountForm('password'), join:requireAccount, profile, resources, share, play,
+  password: () => accountForm('password'), join:requireAccount, profile, resources, tutorial:showTutorial, share, play,
   logout: async () => {
     await savePosition()
     const session = await request('/api/logout',{})

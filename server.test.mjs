@@ -39,11 +39,18 @@ test('course catalogue, streaming, password enforcement, private downloads and c
   for (const path of ['/auth.mjs','/data/classroom.sqlite','/.stream-cache/0/0.m4s','/Masterclass-v11/Motion-Cut/00-Facebook-Ads-Masterclass.mp4','/video/12'])
     assert.equal((await get(path)).status,404)
   assert.equal((await get(worksheet)).status,401)
+  assert.equal((await get('/resources/tutorial')).status,401)
   const account = await fetch(url + '/api/signup', {
     method:'POST',headers:{'content-type':'application/json'},
     body:JSON.stringify({name:'=1+2',email:'demo@example.org',phone:'+63 900 000 0000',password:'a private test string'})
   })
   const cookie = account.headers.get('set-cookie').split(';')[0]
+  const chapters = await (await get('/resources/tutorial',{cookie})).json()
+  assert.deepEqual(chapters.map(chapter => chapter.seconds), [0,114,441,514,825,891,967,1063])
+  for (const {seconds,title,url} of chapters) {
+    assert.ok(title)
+    assert.equal(new URL(url).searchParams.get('t'), seconds + 's')
+  }
   const second = await fetch(url + '/api/login', {
     method:'POST',headers:{'content-type':'application/json'},
     body:JSON.stringify({email:'demo@example.org',password:'a private test string'})
@@ -90,4 +97,5 @@ test('course catalogue, streaming, password enforcement, private downloads and c
   assert.equal((await get(keyPath,{cookie})).status,403)
   assert.equal((await get(partPath,{cookie})).status,403)
   assert.equal((await get(worksheet,{cookie})).status,403)
+  assert.equal((await get('/resources/tutorial',{cookie})).status,403)
 })
