@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="theme-color" content="#101012">
+  <title>Course administration · Marketista Files</title>
+  <link rel="icon" href="/brand.svg">
+  <link rel="stylesheet" href="/admin.css">
+  <script type="module" src="/admin.js"></script>
+</head>
+<body>
+  <header><a class="brand" href="/"><img src="/brand.svg" alt="">Marketista <em>Files</em></a><a href="/">Back to course</a></header>
+  <main>
+    <h1>Course administration</h1>
+    <p id="access" role="status">Checking access…</p>
+    <div id="workspace" hidden>
+      <section id="directory" hidden aria-labelledby="directory-title">
+        <div class="section-head"><h2 id="directory-title">Learner directory</h2><button type="button" id="open-create" class="primary">Create account</button></div>
+        <form id="search-form"><label for="search">Search accounts</label>
+          <div class="inline"><input id="search" type="search" maxlength="100" placeholder="Name or email"><button>Search</button></div>
+        </form>
+        <p id="directory-status" role="status"></p>
+        <div class="scroll"><table><caption class="sr">Accounts and course progress</caption>
+          <thead><tr><th>Account</th><th>Role</th><th>Lessons finished</th><th>Last active</th></tr></thead><tbody id="accounts"></tbody>
+        </table></div>
+        <div class="pager"><button id="prev">Previous</button><button id="next">Next</button></div>
+      </section>
+      <section id="enroll" hidden aria-labelledby="enroll-title">
+        <div class="section-head"><h2 id="enroll-title">Create account</h2><button type="button" id="back" hidden>Back to directory</button></div>
+        <form id="enroll-form">
+          <label>Full name<input name="name" required maxlength="100" autocomplete="off"></label>
+          <label>Email address<input name="email" type="email" required maxlength="254" autocomplete="off"></label>
+          <label>Phone number (optional)<input name="phone" type="tel" maxlength="32" autocomplete="off"></label>
+          <label id="role-label" hidden>Account role<select name="role"><option value="student">Student</option><option value="subadmin">Sub-admin</option></select></label>
+          <p>The new user will set their own password at first sign-in.</p>
+          <p class="error" role="alert" id="enroll-error"></p>
+          <button class="primary">Create account</button>
+        </form>
+      </section>
+    </div>
+  </main>
+  <dialog id="detail" aria-labelledby="detail-name">
+    <div class="section-head"><h2 id="detail-name"></h2><button type="button" data-close>Close</button></div>
+    <dl id="facts"></dl><h3>Lesson progress</h3><ol id="lessons"></ol>
+    <button type="button" id="reset">Reset password</button>
+    <div id="confirm-reset" hidden><p>Reset this password and sign the user out on every device?</p>
+      <div class="inline"><button id="do-reset">Reset and sign out</button><button id="cancel-reset">Cancel</button></div></div>
+    <p class="error" id="reset-error" role="alert"></p>
+  </dialog>
+  <dialog id="credentials" aria-labelledby="credentials-title">
+    <div class="section-head"><h2 id="credentials-title">Temporary password</h2><button type="button" data-close>Close</button></div>
+    <p id="recipient"></p>
+    <p>Copy this password before closing. Share it privately with the account owner.</p>
+    <label>Temporary password<input id="secret" readonly autocomplete="off" spellcheck="false"></label>
+    <button type="button" id="copy" class="primary">Copy password</button><p id="copy-result" role="status"></p>
+  </dialog>
+</body>
+</html>

@@ -5,7 +5,7 @@ import { digest } from './auth.mjs'
 
 const signup = {name:'Mia',email:'mia@example.org',phone:'',password:'example test passphrase'}
 const env = { VERCEL:'1', SUPABASE_URL:'https://db.example.org', SUPABASE_SECRET_KEY:'test-only' }
-const profile = { name:signup.name, email:signup.email, phone:'', nextChange:'2027-01-01' }
+const profile = { name:signup.name, email:signup.email, phone:'', role:'student', nextChange:'2027-01-01' }
 const session = 'a'.repeat(64)
 const cookie = 'course_session='+session
 
@@ -82,4 +82,32 @@ test('cloud progress filters client keys and respects rotation and expiry',async
   assert.equal((await due.call('lesson',{id:1,saved:true},{cookie})).statusCode,403)
   assert.equal((await fixture(()=>({status:429})).call('login',signup)).statusCode,429)
   assert.equal((await fixture(()=>({status:401})).call('lesson',{id:0,complete:true},{cookie})).statusCode,401)
+})
+
+test('cloud staff permissions come from the signed-in account and credentials stay on the server',async()=>{
+  const admin = fixture(op => op === 'lookup' ? {...profile,role:'admin'} : {ok:true})
+  const created = await admin.call('staff/create',{...signup,role:'subadmin',session:'ignore'}, {cookie})
+  assert.equal(created.statusCode,200)
+  assert.ok(created.json.temporaryPassword)
+  const operation=admin.calls.at(-1)
+  assert.equal(operation.op,'create')
+  assert.equal(operation.args.role,'subadmin')
+  assert.equal(operation.args.session,digest(session))
+  assert.match(operation.args.hash,/^[a-f0-9]{64}$/)
+  assert.ok(!JSON.stringify(operation).includes(created.json.temporaryPassword))
+  const limited = fixture(()=>({...profile,role:'subadmin'}))
+  for (const [route,body] of [['staff/users',{}],['staff/create',{...signup,role:'subadmin'}],['staff/reset',{email:signup.email}]]) {
+    assert.equal((await limited.call(route,body,{cookie})).statusCode,403)
+  }
+  assert.ok(limited.calls.every(call=>call.op==='lookup'))
+  const expired = fixture(()=>({...profile,role:'admin',nextChange:'2026-12-01'}))
+  assert.equal((await expired.call('staff/users',{}, {cookie})).statusCode,403)
+})
+
+test('community activity uses the session account and excludes client identity fields',async()=>{
+  const student=fixture(op=>op==='lookup' ? profile : {ok:true})
+  const event={lesson:12,chapter:4,position:825,ended:false}
+  assert.equal((await student.call('community/activity',{...event,email:'other@example.org',role:'admin'}, {cookie})).statusCode,200)
+  assert.deepEqual(student.calls.at(-1),{op:'activity',args:{...event,session:digest(session)}})
+  assert.equal((await student.call('staff/users',{role:'admin'},{cookie})).statusCode,403)
 })

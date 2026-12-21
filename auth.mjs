@@ -1,5 +1,7 @@
 import { createHash, randomBytes, scrypt, timingSafeEqual } from 'node:crypto'
 import { DatabaseSync } from 'node:sqlite'
+import { createLocalOperations } from './staff-local.mjs'
+import { courseOperations } from './course-operations.mjs'
 const sessionSeconds = 30 * 86400
 const manila = new Intl.DateTimeFormat('sv-SE', {
   timeZone: 'Asia/Manila', year: 'numeric', month: '2-digit', day: '2-digit'
@@ -57,7 +59,7 @@ export function writeCookie(res, token, secure) {
 export function userProfile(row, now) {
   if (!row?.email) return null
   const { name, email, phone, nextChange } = row
-  return { name, email, phone, nextChange, needsChange: manila.format(now) >= nextChange }
+  return { name, email, phone, role:row.role ?? 'student', nextChange, needsChange: manila.format(now) >= nextChange }
 }
 
 export function emailAddress(value) {
@@ -150,6 +152,7 @@ export function createAuth(dbPath, now = () => new Date()) {
       lessonId INTEGER NOT NULL, sessionDigest TEXT NOT NULL, playedAt INTEGER NOT NULL
     );
   `)
+  const localOperation = createLocalOperations(db)
   const bySession = db.prepare(`SELECT users.*, sessions.digest FROM users JOIN sessions ON users.id = sessions.userId
     WHERE sessions.digest = ? AND sessions.expires > ?`)
   const byEmail = db.prepare('SELECT * FROM users WHERE email = ?')
@@ -162,11 +165,12 @@ export function createAuth(dbPath, now = () => new Date()) {
       lessonId=excluded.lessonId, sessionDigest=excluded.sessionDigest, playedAt=excluded.playedAt
     WHERE playback.sessionDigest != excluded.sessionDigest OR playback.playedAt <= excluded.playedAt`)
   const writeLesson = db.prepare(`
-    INSERT INTO lessons (userId, id, saved, complete, seconds, note)
-    VALUES (?, ?, coalesce($saved,0), coalesce($complete,0), coalesce($seconds,0), coalesce($note,''))
+    INSERT INTO lessons (userId, id, saved, complete, seconds, note,completedAt)
+    VALUES (?, ?, coalesce($saved,0), coalesce($complete,0), coalesce($seconds,0), coalesce($note,''),CASE WHEN $complete=1 THEN $now END)
     ON CONFLICT(userId, id) DO UPDATE SET
       saved=coalesce($saved,saved), complete=coalesce($complete,complete),
-      seconds=coalesce($seconds,seconds), note=coalesce($note,note)`)
+      seconds=coalesce($seconds,seconds), note=coalesce($note,note),
+      completedAt=CASE WHEN $complete=0 THEN NULL WHEN $complete=1 AND lessons.complete=0 THEN $now ELSE lessons.completedAt END`)
 
   function account(req) {
     return bySession.get(sessionId(req), now().getTime())
@@ -197,6 +201,7 @@ export function createAuth(dbPath, now = () => new Date()) {
     db.prepare('DELETE FROM sessions WHERE digest = ? OR expires <= ?').run(sessionId(req), time)
     if (row) {
       db.prepare('INSERT INTO sessions VALUES (?, ?, ?)').run(digest(token), row.id, time + sessionSeconds * 1000)
+      db.prepare('UPDATE users SET lastActiveAt=? WHERE id=?').run(new Date(time).toISOString(),row.id)
     }
     const secure = req.socket.encrypted || publicOrigin?.startsWith('https://')
     writeCookie(res, token, secure)
@@ -209,20 +214,17 @@ export function createAuth(dbPath, now = () => new Date()) {
     const values = {
       saved: saved === undefined ? null : Number(saved),
       complete: complete === undefined ? null : Number(complete),
-      seconds: seconds ?? null, note: note ?? null
-    }
-    if (seconds === undefined) {
-      writeLesson.run(values, row.id, id)
-      return { ok: true }
+      seconds: seconds ?? null, note: note ?? null, now:now().toISOString()
     }
     db.exec('BEGIN IMMEDIATE')
     try {
-      const result = writePlayback.run(row.id, id, row.digest, playedAt ?? now().getTime())
+      const result = seconds === undefined ? {changes:1} : writePlayback.run(row.id, id, row.digest, playedAt ?? now().getTime())
       if (!result.changes) {
         values.seconds = null
         values.complete = null
       }
       if (result.changes || saved !== undefined || note !== undefined) writeLesson.run(values, row.id, id)
+      db.prepare('UPDATE users SET lastActiveAt=? WHERE id=?').run(values.now,row.id)
       db.exec('COMMIT')
       return result.changes ? { ok: true } : { ok: true, stale: true }
     } catch (error) {
@@ -248,6 +250,9 @@ export function createAuth(dbPath, now = () => new Date()) {
     const path = req.url.split('?')[0]
     if (req.method === 'GET' && path === '/api/me') return state(account(req))
     const origin = publicOrigin || `${req.socket.encrypted ? 'https' : 'http'}://${req.headers.host}`
+    if (path.startsWith('/api/staff/') || path.startsWith('/api/community/')) {
+      return courseOperations(req, origin, profile(account(req)), (op,args) => localOperation(op,args,() => account(req),now()))
+    }
     const data = await readPost(req, origin)
     if (path === '/api/logout') return setSession(req, res, null)
     if (path === '/api/lesson' || path === '/api/password') {
@@ -280,8 +285,8 @@ export function createAuth(dbPath, now = () => new Date()) {
       const { name, phone } = contacts(data)
       const salt = randomBytes(16)
       const hash = await passwordHash(data.password, salt)
-      const result = db.prepare(`INSERT INTO users (name,email,phone,salt,hash,nextChange)
-        VALUES (?,?,?,?,?,?) ON CONFLICT(email) DO NOTHING`).run(name, email, phone, salt, hash, nextChange(now()))
+      const result = db.prepare(`INSERT INTO users (name,email,phone,salt,hash,nextChange,createdAt)
+        VALUES (?,?,?,?,?,?,?) ON CONFLICT(email) DO NOTHING`).run(name, email, phone, salt, hash, nextChange(now()),now().toISOString())
       check(result.changes, 'This email is already registered. Please log in.', 409)
     } else {
       const row = byEmail.get(email)

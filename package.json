@@ -9,7 +9,7 @@
     "prepare-media": "node --env-file-if-exists=.env --env-file-if-exists=.env.local media.mjs",
     "encode": "node --env-file-if-exists=.env --env-file-if-exists=.env.local encode.mjs",
     "upload-media": "node --env-file-if-exists=.env --env-file-if-exists=.env.local upload-media.mjs",
-    "test": "node --test auth.test.mjs cloud-auth.test.mjs cloud-media.test.mjs server.test.mjs",
-    "check": "node --check api/index.mjs && node --check cloud-auth.mjs && node --check cloud-media.mjs && node --check playlist.mjs && node --check encode.mjs && node --check storage.mjs && node --check upload-media.mjs && node --check server.mjs && node --check media.mjs && node --check auth.mjs && node --check contacts.mjs && node --check public/app.js && node --check public/covers.js && node --check public/icons.js && node --check public/stream.js"
+    "test": "node --test auth.test.mjs cloud-auth.test.mjs cloud-media.test.mjs server.test.mjs staff.test.mjs",
+    "check": "node --check api/index.mjs && node --check cloud-auth.mjs && node --check cloud-media.mjs && node --check playlist.mjs && node --check encode.mjs && node --check storage.mjs && node --check upload-media.mjs && node --check server.mjs && node --check media.mjs && node --check auth.mjs && node --check contacts.mjs && node --check public/app.js && node --check public/covers.js && node --check public/icons.js && node --check public/stream.js && node --check course-operations.mjs && node --check staff-local.mjs && node --check public/community.js && node --check public/admin.js"
   }
 }

@@ -1,6 +1,7 @@
 import { artwork } from './covers.js'
 import { icon } from './icons.js'
 import { attachStream } from './stream.js'
+import { openCommunity } from './community.js'
 const $ = selector => document.querySelector(selector)
 const action = name => $(`[data-action="${name}"]`)
 const video = $('video')
@@ -23,6 +24,7 @@ const available = () => user && !user.needsChange
 const lessonUrl = i => location.pathname + '?lesson=' + (i + 1)
 const tutorialId = 12
 let chapters = [], chapterIndex = 0
+let tutorialReported = '', tutorialReportTime = 0, tutorialWrite = Promise.resolve()
 const chapterUrl = i => location.pathname + '?tutorial=' + (i + 1)
 
 function restoreLessonPlayer() {
@@ -140,7 +142,7 @@ function accountForm(mode, message = '') {
       ${signup ? '<label>Mobile number <small>(optional)</small><input name="phone" type="tel" maxlength="32" autocomplete="tel" placeholder="+63 912 345 6789"></label>' : ''}
       ${password(change ? 'New password' : 'Password','password',login ? 'current' : 'new')}
       ${change ? password('Confirm new password','confirm','new') : ''}
-      ${signup ? '<small>Marketista Files stores your contact details for course access and support. Your notes and progress are private to your account.</small>' : ''}
+      ${signup ? '<small>Course admins can see your contact details, activity and learning progress. Your notes stay private. Comments and reviews show your name to other members.</small>' : ''}
       ${login ? '' : '<small>Choose a new password on the 1st and 15th of each month, Manila time.</small>'}
       <div role="alert"></div>
       <button class="primary" type="submit">${signup ? 'Sign up' : login ? 'Log in' : 'Update password'}</button>
@@ -169,9 +171,9 @@ function applySession(state) {
 }
 
 document.addEventListener('submit', async event => {
-  event.preventDefault()
   const form = event.target
-  if (!(form instanceof HTMLFormElement)) return
+  if (!(form instanceof HTMLFormElement) || form.id !== 'auth') return
+  event.preventDefault()
   const fields = Object.fromEntries(new FormData(form))
   const error = form.querySelector('[role=alert]')
   if (fields.confirm && fields.confirm !== fields.password) {
@@ -295,6 +297,8 @@ function endRecap() {
 }
 
 function resetPlayer() {
+  tutorialReported = ''
+  tutorialReportTime = 0
   if (player.classList.contains('expanded')) setExpanded(false)
   started = false
   dispose?.()
@@ -405,8 +409,28 @@ async function play() {
   }
 }
 
+function recordTutorialActivity(ended = false) {
+  if (id !== tutorialId || !available() || !video.readyState || (!started && !ended)) return
+  const position = Math.floor(video.currentTime)
+  const chapter = Math.max(0,chapters.findLastIndex(part => part.seconds <= position))
+  const key = [chapter,position,ended].join('/')
+  if (key === tutorialReported) return tutorialWrite
+  tutorialReported = key
+  tutorialReportTime = Date.now()
+  const member = user
+  tutorialWrite = tutorialWrite.then(async () => {
+    if (user !== member) return
+    try {
+      await request('/api/community/activity',{lesson:tutorialId,chapter,position,ended})
+    } catch {
+      if (tutorialReported === key) tutorialReported = ''
+    }
+  })
+  return tutorialWrite
+}
+
 function savePosition() {
-  if (id === tutorialId) return
+  if (id === tutorialId) return recordTutorialActivity()
   if (!started || !available() || !video.readyState || video.ended || id == null) return
   lastPosition = video.currentTime
   return update({seconds:lastPosition})
@@ -434,7 +458,10 @@ video.onpause = () => {
 video.ontimeupdate = () => {
   if (id != null && video.readyState) timeline(video.currentTime)
   if (id === tutorialId) {
-    if (video.readyState >= 2 && !video.seeking && !video.paused) syncChapter()
+    if (video.readyState >= 2 && !video.seeking && !video.paused) {
+      syncChapter()
+      if (Date.now() - tutorialReportTime >= 15000) recordTutorialActivity()
+    }
     return
   }
   if (Math.abs(video.currentTime - lastPosition) > 5) savePosition()
@@ -442,7 +469,7 @@ video.ontimeupdate = () => {
 video.onended = async () => {
   started = false
   lastPosition = 0
-  if (id === tutorialId) { setPlayerState(); return }
+  if (id === tutorialId) { recordTutorialActivity(true); setPlayerState(); return }
   if (available()) update({complete:true, seconds:0})
   if (document.fullscreenElement) await document.exitFullscreen()
   if (player.classList.contains('expanded')) setExpanded(false)
@@ -522,6 +549,7 @@ function move(delta, stayPlaying = false) {
 function profile() {
   openModal('My account', `<h3>${esc(user.name)}</h3><p>${esc(user.email)}<br>${esc(user.phone)}</p>
     <p>Password update due ${user.nextChange} (Manila)</p>
+    ${available() && ['admin','subadmin'].includes(user.role) ? '<a class="resource" href="/admin.html">Open staff dashboard</a>' : ''}
     <button class="primary" data-action="password">Change password</button>
     <button class="replay" data-action="logout">Log out</button>`)
 }
@@ -621,6 +649,12 @@ async function share() {
 }
 
 const actions = {
+  community: () => {
+    if (!requireAccount() || id == null) return
+    const lesson = id, email = user.email
+    openCommunity({lesson, title: lesson === tutorialId ? 'Tutorial sa Facebook Ads' : lessons[lesson].title,
+      name: user.name, openModal, request, isCurrent: () => dialog.open && id === lesson && available() && user.email === email})
+  },
   home: () => showHome(),
   contents: () => $('#contents').scrollIntoView({behavior:matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}),
   start: () => {

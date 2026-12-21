@@ -1,4 +1,5 @@
 import { randomBytes } from 'node:crypto'
+import { courseOperations } from './course-operations.mjs'
 import {
   check, contacts, digest, emailAddress, jsonHandler, lessonPatch, nextChange,
   passwordHash, readPost, sessionId, userProfile, verifyPassword, writeCookie
@@ -33,7 +34,9 @@ export function createCloudAuth({ env = process.env, transport = fetch, now = ()
     const row = await response.json()
     check(row.status !== 429, 'Too many attempts. Try again in 10 minutes.', 429)
     check(row.status !== 409, 'This email is already registered. Please log in.', 409)
-    check(row.status !== 403, 'Change your password to continue.', 403)
+    check(row.status !== 403, 'This action is unavailable for this account.', 403)
+    check(row.status !== 404, 'Account not found.', 404)
+    check(row.status !== 400, 'Invalid request.', 400)
     check(row.status !== 401, 'Sign in again.', 401)
     return row
   }
@@ -57,6 +60,9 @@ export function createCloudAuth({ env = process.env, transport = fetch, now = ()
     }
     const secure = hosted || req.socket?.encrypted || publicOrigin?.startsWith('https://')
     const origin = publicOrigin || `${secure ? 'https' : 'http'}://${req.headers.host}`
+    if (path.startsWith('/api/staff/') || path.startsWith('/api/community/')) {
+      return courseOperations(req, origin, await lookup(req), (op,args) => rpc(op,{...args,session}))
+    }
     const data = await readPost(req, origin)
     if (path === '/api/logout') {
       if (session) await rpc('logout', {session})

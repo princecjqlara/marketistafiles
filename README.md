@@ -41,6 +41,8 @@ The production app uses the server-side REST API. Optional database administrati
 
 ## Contacts and data
 
+Staff sign in on the course homepage and open the dashboard from **My account**. Admins can search learner records, inspect lesson and tutorial progress, see participation counts, create student or sub-admin accounts and issue temporary passwords. A sub-admin can create student accounts. New staff-created accounts and password resets require a password change at sign-in. Learners' notes remain private. Comments and reviews carry the posting member's name.
+
 Run `npm run contacts -- --cloud` from a trusted machine with the Supabase settings to export production student contacts. Run `npm run contacts` for the local database at `data/classroom.sqlite`. Both write a private timestamped CSV under `data/` by default. Keep exports and backups private. The web server has no export route. User contact details and notes are stored as plain text in the database. Passwords are salted and hashed with scrypt.
 
 ## Self-hosting the local server

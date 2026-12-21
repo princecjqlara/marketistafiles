@@ -1,0 +1,21 @@
+.discussion-button{padding:9px 0;gap:7px;font-size:14px;color:var(--accent)}
+#tutorial-view .discussion-button{margin-inline-start:10px}
+dialog:has(#community-panel){width:min(560px,94%)}
+#community-panel .discussion-context{font-weight:650;color:white}
+#community-panel [role=status]:empty{display:none}
+#community-panel .discussion-fields{min-width:0;border:0;margin:0;padding:0}
+.reaction-options{display:flex;gap:8px;flex-wrap:wrap}
+.reaction-options button{min-height:42px;padding:7px 12px;border:1px solid var(--line);border-radius:22px;background:var(--bg)}
+.reaction-options [aria-pressed=true]{border-color:var(--accent);color:var(--accent)}
+#community-panel .posting-as{margin:12px 0;color:var(--muted);font-size:13px}
+#community-panel section{border-top:1px solid var(--line);padding-top:16px;margin-top:16px}
+#community-panel h3{margin-bottom:12px}
+#community-panel form{gap:8px}
+#community-panel select{color:inherit;background:var(--bg);padding:8px;border:1px solid var(--line);border-radius:8px;font:inherit}
+#community-panel textarea{min-height:64px;margin:0}
+#community-panel .secondary{justify-self:start;min-height:38px}
+#community-panel ul{list-style:none;padding:0;margin:16px 0 0}
+#community-panel li{display:block;margin:0;padding:10px 0;border-top:1px solid var(--line);font-size:14px}
+#community-panel li p{white-space:pre-wrap;margin:4px 0 0}
+#community-panel time{display:block;color:var(--muted);font-size:12px}
+.posted-rating{margin-left:10px;color:var(--accent)}

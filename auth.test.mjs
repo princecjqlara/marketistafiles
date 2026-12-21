@@ -45,7 +45,7 @@ test('signup, case-insensitive login, session revocation and private partial les
   assert.equal((await call('me')).user, null)
   await call('lesson', { id: 0, saved: true }, '', 401)
   const { cookie, user } = await call('signup', signup)
-  assert.deepEqual(user, { name: 'Mia', email: 'mia@example.org', phone: signup.phone, needsChange: false, nextChange: '2026-12-15' })
+  assert.deepEqual(user, { name: 'Mia', email: 'mia@example.org', phone: signup.phone, role:'student', needsChange: false, nextChange: '2026-12-15' })
   assert.deepEqual(lookup(cookie), user)
   await call('signup', { ...signup, email: user.email }, '', 409)
   await call('lesson', { id: 0, note: '₱100\nStart', seconds: 30.1, saved: true }, cookie)

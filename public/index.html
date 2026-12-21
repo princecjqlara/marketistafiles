@@ -11,6 +11,7 @@
   <link rel="preload" href="/anton.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="/style.css">
   <link rel="stylesheet" href="/home.css">
+  <link rel="stylesheet" href="/community.css">
   <script type="module" src="/app.js"></script>
 </head>
 <body>
@@ -113,6 +114,7 @@
           <button data-action="notes"><span data-icon="note"></span>My notes</button>
         </div>
         <div id="content"></div>
+        <button class="discussion-button" data-action="community"><span data-icon="chat"></span>Comments &amp; reviews</button>
         <div class="actions">
           <button data-action="complete"></button>
           <button class="primary" id="continue" data-action="next">Next lesson <span data-icon="right"></span></button>
@@ -125,6 +127,7 @@
     <section aria-labelledby="tutorial-title">
       <h1 id="tutorial-title">Tutorial sa Facebook Ads</h1>
       <button class="secondary" data-action="share"><span data-icon="share"></span>I-share ang part</button>
+      <button class="discussion-button" data-action="community"><span data-icon="chat"></span>Comments &amp; reviews</button>
       <ol class="chapters" id="tutorial-chapters" aria-label="Mga part"></ol>
     </section>
   </main>
